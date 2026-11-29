@@ -1,6 +1,45 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "capybara/selenium/driver_specializations/chrome_driver"
+
+# Workaround for Chrome 158+ rejecting origin: "*" in Storage.clearDataForOrigin
+# See https://github.com/teamcapybara/capybara/issues/2865
+module ChromeDriverResetWorkaround
+  def execute_cdp(cmd, params = {})
+    super
+  rescue Selenium::WebDriver::Error::InvalidArgumentError
+    raise unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    delete_all_cookies
+    clear_visited_local_storage if clear_all_storage?
+  end
+
+  private
+
+  def clear_visited_local_storage
+    visited_origins.each do |origin|
+      execute_cdp("Storage.clearDataForOrigin", origin:, storageTypes: "local_storage")
+    end
+  end
+
+  def visited_origins
+    execute_cdp("Page.getNavigationHistory")["entries"]
+      .filter_map { |entry| origin_of(entry["url"]) }
+      .uniq
+  end
+
+  def origin_of(url)
+    uri = URI.parse(url.to_s)
+    return unless %w[http https].include?(uri.scheme) && uri.host
+
+    "#{uri.scheme}://#{uri.host}#{":#{uri.port}" unless uri.port == uri.default_port}"
+  rescue URI::InvalidURIError
+    nil
+  end
+end
+
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeDriverResetWorkaround)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400] do |option|
