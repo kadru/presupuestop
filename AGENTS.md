@@ -4,7 +4,7 @@ Guidance for AI coding agents working in **Presupuestop**, a personal budgeting 
 
 ## Tech Stack
 
-- **Backend:** Ruby `3.3.4`, Rails `7.2.x`, PostgreSQL 16 (`citext`, `plpgsql`)
+- **Backend:** Ruby `3.3.14`, Rails `7.2.x`, PostgreSQL 16 (`citext`, `plpgsql`)
 - **Authentication:** Rodauth (`rodauth-rails`, `rodauth-i18n`) with WebAuthn/passkeys (`webauthn`) and Cloudflare Turnstile (`lib/turnstile.rb` via `httpx`)
 - **Background Jobs:** GoodJob (`good_job`), mounted at `/good_job`
 - **Frontend:** Hotwire (`turbo-rails`, `stimulus-rails`), Vite (`vite_rails`, `yarn`), PureCSS, ECharts, Inputmask
@@ -82,6 +82,13 @@ bin/rubocop --parallel
 - WebMock blocks external HTTP requests in tests. When testing auth flows that hit Turnstile, stub verification with `stub_turnstile_site_verify` from `test/utils/webmock_stubs.rb`.
 - System tests (`ApplicationSystemTestCase`) use headless Chrome with a virtual WebAuthn authenticator and `capybara-lockstep`. Use `login(email:, password:)` helper for authenticated system tests and `ApplicationIntegrationTest#login` for integration tests.
 - Required test environment variables (configured in `.env.test` and CI): `DATABASE_URL`, `DEFAULT_FROM_MAILER`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`.
+
+## Verification
+
+Before completing any task or claiming tests pass, always run:
+1. `bin/rubocop --parallel`
+2. `bin/rails test`
+3. `bin/rails test:system` (run `RAILS_ENV=test bin/rails assets:precompile` first if assets changed)
 
 ## Code Style & Git Workflow
 
