@@ -2,7 +2,11 @@
   <h2><%= rodauth.verify_account_resend_button %></h2>
   <%= form_with url: rodauth.verify_account_resend_path,
                 method: :post,
-                data: { turbo: false } do |form| %>
+                data: {
+                  turbo: false,
+                  controller: "lock",
+                  action: "turnstile:success->lock#enableTags"
+                } do |form| %>
     <p><%== rodauth.verify_account_resend_explanatory_text %></p>
 
     <% if params[rodauth.login_param] %>
@@ -27,7 +31,11 @@
     <%= turnstile_captcha %>
 
     <div class="row right-align">
-      <%= form.submit rodauth.verify_account_resend_button, class: "button primary" %>
+      <%= form.submit rodauth.verify_account_resend_button,
+                      class: "button primary",
+                      data: {
+                        lock_target: "tag"
+                      } %>
     </div>
   <% end %>
 </article>

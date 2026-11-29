@@ -1,7 +1,11 @@
 <%= form_with url: rodauth.verify_account_resend_path,
               method: :post,
               class: "pure-form pure-form-stacked",
-              data: { turbo: false } do |form| %>
+              data: {
+                turbo: false,
+                controller: "lock",
+                action: "turnstile:success->lock#enableTags"
+              } do |form| %>
   <br>
   <fieldset>
     <legend>
@@ -27,5 +31,9 @@
   </fieldset>
   <%= turnstile_captcha %>
   <br>
-  <%= form.submit rodauth.verify_account_resend_button, class: "pure-button pure-input-1 pure-button-primary" %>
+  <%= form.submit rodauth.verify_account_resend_button,
+                  class: "pure-button pure-input-1 pure-button-primary",
+                  data: {
+                    lock_target: "tag"
+                  } %>
 <% end %>
