@@ -6,7 +6,7 @@ ruby file: ".ruby-version"
 
 gem "dotenv-rails"
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 7.2.2.1"
+gem "rails", "~> 8.0.5.2"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
@@ -80,13 +80,16 @@ group :test do
   gem "capybara-lockstep"
   gem "minitest-focus", "~> 1.4"
   gem "selenium-webdriver"
-  gem "shoulda", "5.0.0.rc1"
+  gem "shoulda-context", "~> 2.0"
+  gem "shoulda-matchers", "~> 6.5"
   gem "webmock", "~> 3.25"
 end
 
 gem "good_job", "~> 4.7.0"
 gem "rodauth-i18n", "~> 0.7.1"
-gem "rodauth-rails", "~> 1.13"
+gem "rodauth-rails", "~> 2.2"
+gem "sequel-activerecord_connection", "~> 2.0", require: false
+gem "tilt"
 gem "webauthn", "~> 3.1"
 
 gem "honeybadger", "~> 5.8"
