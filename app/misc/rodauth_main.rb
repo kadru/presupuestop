@@ -7,6 +7,7 @@ class RodauthMain < Rodauth::Rails::Auth
   configure do
     # List of authentication features that are loaded.
     enable :create_account,
+           :internal_request,
            :verify_account,
            :verify_account_grace_period,
            :login,
@@ -78,7 +79,7 @@ class RodauthMain < Rodauth::Rails::Auth
     # delete_account_on_close? true
 
     # Redirect to the app from login and registration pages if already logged in.
-    # already_logged_in { redirect login_redirect }
+    already_logged_in { redirect login_redirect }
 
     # ==> Emails
     # Use a custom mailer for delivering authentication emails.
